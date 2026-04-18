@@ -1,0 +1,83 @@
+name: Canary release
+
+on:
+  push:
+    branches: [main]
+
+concurrency:
+  group: canary-${{ github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  # `contents: write` is required because `@changesets/changelog-github`
+  # uses the default GITHUB_TOKEN to resolve commit authors + PRs when
+  # rendering changelog entries during `changeset version --snapshot`.
+  contents: write
+  id-token: write
+  packages: write
+
+jobs:
+  publish-canary:
+    name: Publish canary to npm + GitHub Packages
+    # Skip the commit that merged the "Version Packages" PR — that's handled by release.yml.
+    if: ${{ !startsWith(github.event.head_commit.message, 'chore(release):') }}
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Setup Bun
+        uses: oven-sh/setup-bun@v2
+        with:
+          bun-version: latest
+
+      - name: Setup Node (for npm publish)
+        uses: actions/setup-node@v4
+        with:
+          node-version: "20"
+          registry-url: "https://registry.npmjs.org"
+
+      - name: Install dependencies
+        run: bun install --frozen-lockfile
+
+      - name: Build
+        run: bun run build
+
+      - name: Create canary snapshot versions
+        env:
+          # `@changesets/changelog-github` hits the GitHub API during
+          # `changeset version` to resolve commit authors + PR numbers.
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: bunx changeset version --snapshot canary
+
+      - name: Publish canary to npm
+        env:
+          NODE_AUTH_TOKEN: ${{ secrets.NPM_TOKEN }}
+          NPM_CONFIG_PROVENANCE: "true"
+        run: bunx changeset publish --tag canary --no-git-tag
+
+      - name: Configure Node for GitHub Packages
+        uses: actions/setup-node@v4
+        with:
+          node-version: "20"
+          registry-url: "https://npm.pkg.github.com"
+          scope: "@uniicy"
+
+      - name: Publish canary to GitHub Packages
+        env:
+          NODE_AUTH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: npm publish --tag canary --access public
+
+      - name: Summary
+        if: always()
+        run: |
+          {
+            echo "## Canary published"
+            echo ""
+            echo "\`\`\`bash"
+            echo "npm install @uniicy/kyc-widget@canary"
+            echo "\`\`\`"
+            echo ""
+            echo "Commit: ${{ github.sha }}"
+          } >> "$GITHUB_STEP_SUMMARY"

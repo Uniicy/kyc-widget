@@ -1,0 +1,15 @@
+node_modules
+dist
+coverage
+.DS_Store
+*.log
+
+# Editor
+.idea
+.vscode
+*.swp
+
+# Tooling caches
+.turbo
+.cache
+.tsbuildinfo

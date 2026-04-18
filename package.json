@@ -1,0 +1,70 @@
+{
+  "name": "@uniicy/kyc-widget",
+  "version": "0.0.0",
+  "description": "Embeddable iframe widget for the Uniicy KYC verification flow.",
+  "license": "MIT",
+  "type": "module",
+  "main": "./dist/index.cjs",
+  "module": "./dist/index.js",
+  "types": "./dist/index.d.ts",
+  "sideEffects": false,
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "import": "./dist/index.js",
+      "require": "./dist/index.cjs"
+    }
+  },
+  "files": [
+    "dist",
+    "README.md",
+    "LICENSE",
+    "CHANGELOG.md"
+  ],
+  "keywords": [
+    "kyc",
+    "verification",
+    "identity",
+    "widget",
+    "iframe",
+    "sdk",
+    "uniicy"
+  ],
+  "homepage": "https://verify.uniicy.com/docs/integration",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/Uniicy/kyc-widget.git"
+  },
+  "bugs": {
+    "url": "https://github.com/Uniicy/kyc-widget/issues"
+  },
+  "engines": {
+    "node": ">=18"
+  },
+  "publishConfig": {
+    "access": "public",
+    "provenance": true
+  },
+  "scripts": {
+    "build": "tsup",
+    "dev": "tsup --watch",
+    "typecheck": "tsc --noEmit",
+    "test": "vitest run",
+    "test:watch": "vitest",
+    "size": "size-limit",
+    "changeset": "changeset",
+    "version-packages": "changeset version",
+    "release": "bun run build && changeset publish",
+    "prepublishOnly": "bun run build"
+  },
+  "devDependencies": {
+    "@changesets/changelog-github": "^0.6.0",
+    "@changesets/cli": "^2.30.0",
+    "@size-limit/preset-small-lib": "^11.1.6",
+    "happy-dom": "^15.11.7",
+    "size-limit": "^11.1.6",
+    "tsup": "^8.3.0",
+    "typescript": "^5.6.0",
+    "vitest": "^2.1.9"
+  }
+}
