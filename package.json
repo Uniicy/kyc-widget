@@ -1,6 +1,6 @@
 {
   "name": "@uniicy/kyc-widget",
-  "version": "0.0.0",
+  "version": "0.1.0",
   "description": "Embeddable iframe widget for the Uniicy KYC verification flow.",
   "license": "MIT",
   "type": "module",
